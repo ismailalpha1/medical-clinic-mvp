@@ -22,7 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.password.changed' => \App\Http\Middleware\RequirePasswordChange::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
-        $middleware->redirectUsersTo(fn (Request $request) => route('admin.dashboard'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->hasRole('cold-caller')
+            ? route('admin.outbound-leads.index')
+            : route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

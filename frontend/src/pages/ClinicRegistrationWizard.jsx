@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { postJson } from '../lib/api'
 import LocationFields from '../components/LocationFields'
@@ -217,7 +217,6 @@ export default function ClinicRegistrationWizard() {
           <span className="eyebrow">{t('wizard.eyebrow')}</span>
           <h1>{t('wizard.title')}</h1>
         </div>
-        <Link className="text-link" to="/register-clinic">{t('wizard.standardLink')} →</Link>
       </div>
 
       <form ref={formRef} className="wizard-card" onSubmit={submit} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={event => {

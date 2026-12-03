@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClinicSubmission;
 use App\Models\ContactInquiry;
+use App\Models\OutboundLead;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\AdminRoleSeeder;
@@ -242,6 +243,139 @@ class AdminPanelAuthorizationTest extends TestCase
         foreach (['pending', 'accepted', 'refused', 'meeting'] as $status) {
             $response->assertSee(route('admin.clinic-submissions.status-list', $status), false);
         }
+    }
+
+    public function test_activity_chart_supports_day_week_and_custom_date_filters(): void
+    {
+        Carbon::setTestNow('2026-11-25 12:00:00');
+        $superAdmin = User::factory()->create(['is_active' => true]);
+        $superAdmin->assignRole('super-admin');
+        $recent = $this->clinicSubmission();
+        $recent->forceFill(['created_at' => '2026-11-24 10:00:00'])->save();
+        $old = $this->clinicSubmission();
+        $old->forceFill(['created_at' => '2026-10-01 10:00:00'])->save();
+        $inquiry = $this->contactInquiry();
+        $inquiry->forceFill(['created_at' => '2026-11-24 11:00:00'])->save();
+
+        $daily = $this->actingAs($superAdmin)
+            ->get(route('admin.dashboard', ['range' => '7d', 'period' => 'day']))
+            ->assertOk();
+        $daily->assertViewHas('monthlyTrend', function ($trend) {
+            return $trend->count() === 7
+                && $trend->sum('submissions') === 1
+                && $trend->sum('inquiries') === 1;
+        });
+
+        $weekly = $this->get(route('admin.dashboard', ['range' => '30d', 'period' => 'week']))
+            ->assertOk();
+        $weekly->assertViewHas('monthlyTrend', fn ($trend) => $trend->count() === 5);
+
+        $custom = $this->get(route('admin.dashboard', [
+            'range' => 'custom',
+            'period' => 'day',
+            'start_date' => '2026-11-24',
+            'end_date' => '2026-11-25',
+        ]))->assertOk();
+        $custom->assertViewHas('monthlyTrend', function ($trend) {
+            return $trend->count() === 2
+                && $trend->sum('submissions') === 1
+                && $trend->sum('inquiries') === 1;
+        });
+
+        $this->get(route('admin.dashboard', [
+            'range' => 'custom',
+            'period' => 'month',
+            'start_date' => '2024-01-01',
+            'end_date' => '2026-11-25',
+        ]))->assertSessionHasErrors('end_date');
+    }
+
+    public function test_cold_callers_only_access_their_own_outbound_leads_and_super_admin_can_reassign(): void
+    {
+        $caller = User::factory()->create(['is_active' => true]);
+        $caller->assignRole('cold-caller');
+        $otherCaller = User::factory()->create(['is_active' => true]);
+        $otherCaller->assignRole('cold-caller');
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('admin');
+
+        $this->actingAs($admin)
+            ->get(route('admin.outbound-leads.index'))
+            ->assertForbidden();
+        $this->actingAs($caller)
+            ->get(route('admin.dashboard'))
+            ->assertForbidden();
+        $this->get(route('admin.outbound-leads.create'))->assertOk();
+
+        $this->post(route('admin.outbound-leads.store'), [
+            'contact_name' => 'Morgan Lee',
+            'organization' => 'Northside Group',
+            'phone' => '+34123456789',
+            'email' => 'morgan@example.test',
+            'country' => 'Spain',
+            'city' => 'Madrid',
+            'call_notes' => 'Asked for a follow-up next week.',
+            'status' => 'follow-up',
+            'owner_id' => $otherCaller->id,
+        ])->assertRedirect();
+        $lead = OutboundLead::firstOrFail();
+        $this->assertSame($caller->id, $lead->owner_id);
+
+        $this->get(route('admin.outbound-leads.index'))
+            ->assertOk()
+            ->assertSee('Northside Group');
+        $this->get(route('admin.outbound-leads.show', $lead))->assertOk();
+        $this->put(route('admin.outbound-leads.update', $lead), [
+            'contact_name' => 'Morgan Lee',
+            'organization' => 'Northside Group',
+            'phone' => '+34123456789',
+            'status' => 'contacted',
+            'owner_id' => $otherCaller->id,
+        ])->assertRedirect();
+        $this->assertSame($caller->id, $lead->fresh()->owner_id);
+
+        $this->actingAs($otherCaller)
+            ->get(route('admin.outbound-leads.index'))
+            ->assertOk()
+            ->assertDontSee('Northside Group');
+        $this->get(route('admin.outbound-leads.show', $lead))->assertForbidden();
+
+        $superAdmin = User::factory()->create(['is_active' => true]);
+        $superAdmin->assignRole('super-admin');
+        $this->actingAs($superAdmin)
+            ->put(route('admin.outbound-leads.update', $lead), [
+                'contact_name' => 'Morgan Lee',
+                'organization' => 'Northside Group',
+                'phone' => '+34123456789',
+                'status' => 'qualified',
+                'owner_id' => $otherCaller->id,
+            ])->assertRedirect();
+        $this->assertSame($otherCaller->id, $lead->fresh()->owner_id);
+
+        $this->actingAs($caller)
+            ->delete(route('admin.outbound-leads.destroy', $lead))
+            ->assertForbidden();
+        $this->actingAs($superAdmin)
+            ->delete(route('admin.outbound-leads.destroy', $lead))
+            ->assertRedirect(route('admin.outbound-leads.index'));
+    }
+
+    public function test_cold_caller_can_log_in_and_is_redirected_to_their_leads(): void
+    {
+        $caller = User::factory()->create([
+            'email' => 'caller@example.test',
+            'is_active' => true,
+        ]);
+        $caller->assignRole('cold-caller');
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'caller@example.test',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.outbound-leads.index'));
+
+        $this->assertAuthenticatedAs($caller);
+        $this->get(route('admin.outbound-leads.index'))->assertOk();
+        $this->get(route('admin.dashboard'))->assertForbidden();
     }
 
     public function test_disabled_admin_sessions_are_logged_out(): void

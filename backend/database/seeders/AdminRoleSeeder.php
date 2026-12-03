@@ -24,6 +24,10 @@ class AdminRoleSeeder extends Seeder
             'contact-inquiries.update',
             'contact-inquiries.delete',
             'admin-users.manage',
+            'outbound-leads.view',
+            'outbound-leads.create',
+            'outbound-leads.update',
+            'outbound-leads.delete',
         ];
 
         $permissions = collect($permissionNames)->map(
@@ -32,11 +36,20 @@ class AdminRoleSeeder extends Seeder
 
         $superAdmin = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
         $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $coldCaller = Role::firstOrCreate(['name' => 'cold-caller', 'guard_name' => 'web']);
 
         $superAdmin->syncPermissions($permissions);
         $admin->syncPermissions($permissions->reject(
             fn (Permission $permission) => str_ends_with($permission->name, '.delete')
-                || $permission->name === 'admin-users.manage',
+                || $permission->name === 'admin-users.manage'
+                || str_starts_with($permission->name, 'outbound-leads.'),
+        ));
+        $coldCaller->syncPermissions($permissions->filter(
+            fn (Permission $permission) => in_array($permission->name, [
+                'outbound-leads.view',
+                'outbound-leads.create',
+                'outbound-leads.update',
+            ], true),
         ));
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

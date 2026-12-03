@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ClinicSubmissionController as AdminClinicSubmissi
 use App\Http\Controllers\Admin\ContactInquiryController as AdminContactInquiryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\OutboundLeadController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
@@ -23,7 +24,7 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
 
     Route::post('/language', [AuthController::class, 'updateLocale'])->name('language');
 
-    Route::middleware(['auth', 'admin.active', 'role:super-admin|admin'])->group(function (): void {
+    Route::middleware(['auth', 'admin.active', 'role:super-admin|admin|cold-caller'])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/password', [AuthController::class, 'editPassword'])->name('password.edit');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password.update');
@@ -99,6 +100,29 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
                 Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
                     ->name('users.reset-password');
             });
+
+            Route::middleware('permission:outbound-leads.view')
+                ->prefix('outbound-leads')
+                ->name('outbound-leads.')
+                ->group(function (): void {
+                    Route::get('/', [OutboundLeadController::class, 'index'])->name('index');
+                    Route::get('/create', [OutboundLeadController::class, 'create'])
+                        ->middleware('permission:outbound-leads.create')
+                        ->name('create');
+                    Route::post('/', [OutboundLeadController::class, 'store'])
+                        ->middleware('permission:outbound-leads.create')
+                        ->name('store');
+                    Route::get('/{lead}', [OutboundLeadController::class, 'show'])->name('show');
+                    Route::get('/{lead}/edit', [OutboundLeadController::class, 'edit'])
+                        ->middleware('permission:outbound-leads.update')
+                        ->name('edit');
+                    Route::put('/{lead}', [OutboundLeadController::class, 'update'])
+                        ->middleware('permission:outbound-leads.update')
+                        ->name('update');
+                    Route::delete('/{lead}', [OutboundLeadController::class, 'destroy'])
+                        ->middleware('permission:outbound-leads.delete')
+                        ->name('destroy');
+                });
         });
     });
 });

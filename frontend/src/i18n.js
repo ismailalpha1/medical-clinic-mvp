@@ -246,8 +246,6 @@ const resources = {
       wizard: {
         eyebrow: "CLINIC AUTOMATION",
         title: "Let's automate your clinic",
-        tryLink: "Try the swipe registration",
-        standardLink: "Use standard form",
         progress: "Registration progress",
         back: "Back",
         next: "Next",
@@ -336,8 +334,12 @@ const resources = {
         bookWithoutCalendar: "Continue without booking",
       },
       notFound: {
+        eyebrow: "LOST YOUR WAY?",
         title: "Page not found",
+        message: "Looks like this page took a little detour. The good news? We can help you find the right place.",
         returnHome: "Return home",
+        register: "Automate your clinic",
+        explore: "Or explore",
       },
       footer: {
         rights: "All rights reserved.",
@@ -594,8 +596,6 @@ const resources = {
       wizard: {
         eyebrow: "AUTOMATIZACIÓN CLÍNICA",
         title: "Automatiza la gestión de tu clínica",
-        tryLink: "Probar el registro deslizante",
-        standardLink: "Usar el formulario normal",
         progress: "Progreso del registro",
         back: "Atrás",
         next: "Siguiente",
@@ -684,8 +684,12 @@ const resources = {
         bookWithoutCalendar: "Continuar sin reservar",
       },
       notFound: {
+        eyebrow: "¿TE HAS PERDIDO?",
         title: "Página no encontrada",
+        message: "Parece que esta página se ha desviado un poco. ¿La buena noticia? Podemos ayudarte a encontrar el camino.",
         returnHome: "Volver al inicio",
+        register: "Automatiza tu clínica",
+        explore: "O descubre",
       },
       footer: {
         rights: "Todos los derechos reservados.",

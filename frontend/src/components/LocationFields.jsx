@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const API_BASE_URL = 'https://countriesnow.space/api/v0.1/countries'
+const cityCache = new Map()
 
 export default function LocationFields({
   form,
@@ -31,8 +32,9 @@ export default function LocationFields({
         if (result.error || !Array.isArray(result.data)) throw new Error('Invalid country response.')
 
         const options = result.data
-          .map(item => item?.country)
-          .filter(country => typeof country === 'string' && country.length > 0)
+          .map(item => typeof item === 'string' ? item : item?.country)
+          .filter(country => typeof country === 'string' && country.trim().length > 0)
+          .map(country => country.trim())
         if (options.length === 0) throw new Error('Empty country response.')
         setCountries([...new Set(options)].sort((left, right) => left.localeCompare(right)))
         setCountryStatus({ loading: false, error: false })
@@ -59,6 +61,13 @@ export default function LocationFields({
     async function loadCities() {
       setCityStatus({ loading: true, error: false })
       try {
+        const cachedCities = cityCache.get(form.country)
+        if (cachedCities) {
+          setCities(cachedCities)
+          setCityStatus({ loading: false, error: false })
+          return
+        }
+
         const response = await fetch(`${API_BASE_URL}/cities`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -70,8 +79,14 @@ export default function LocationFields({
         const result = await response.json()
         if (result.error || !Array.isArray(result.data)) throw new Error('Invalid city response.')
 
-        const options = result.data.filter(city => typeof city === 'string' && city.length > 0)
-        setCities([...new Set(options)].sort((left, right) => left.localeCompare(right)))
+        const options = result.data
+          .map(city => typeof city === 'string' ? city : city?.city)
+          .filter(city => typeof city === 'string' && city.trim().length > 0)
+          .map(city => city.trim())
+        const uniqueOptions = [...new Map(options.map(city => [city.toLocaleLowerCase(), city])).values()]
+          .sort((left, right) => left.localeCompare(right))
+        if (uniqueOptions.length > 0) cityCache.set(form.country, uniqueOptions)
+        setCities(uniqueOptions)
         setCityStatus({ loading: false, error: false })
       } catch {
         if (!controller.signal.aborted) {
@@ -95,6 +110,7 @@ export default function LocationFields({
           onChange={onCountryChange}
           required
           aria-busy={countryStatus.loading}
+          disabled={countryStatus.loading}
         >
           <option value="">
             {countryStatus.loading ? t('form.loadingCountries') : t('form.selectCountry')}
@@ -121,6 +137,7 @@ export default function LocationFields({
           onChange={onChange}
           required
           aria-busy={cityStatus.loading}
+          disabled={!form.country || cityStatus.loading || cityStatus.error || cities.length === 0}
         >
           <option value="">
             {!form.country

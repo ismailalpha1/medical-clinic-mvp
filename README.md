@@ -4,7 +4,7 @@ A lead-generation website built with React + Vite, Laravel API, and MySQL.
 
 ## Features
 - Home page with Banner, About preview, Services preview, and Contact CTA
-- Dedicated About, Services, Contact, and Clinic Registration pages
+- Dedicated About, Services, and Contact pages; clinic registration uses the `/register-clinic-wizzard` wizard (legacy registration URLs redirect there)
 - Clinic business registration form with client-side and server-side validation
 - Country and country-specific city dropdowns powered by the CountriesNow API, plus postal code and preferred-language fields
 - Persists clinic submissions in MySQL
@@ -74,9 +74,9 @@ API base URL: `http://127.0.0.1:8000/api`
 
 ## Admin panel
 
-The bilingual admin panel is available at `http://127.0.0.1:8000/admin/login`. Its responsive left sidebar links to the dashboard, status-filtered clinic submissions, contact inquiries, and admin accounts (where permitted). A theme control switches between light and dark mode and remembers the selection. The dashboard summarizes six-month submission and inquiry trends, monthly averages, submission statuses, conversion rates, and top submission countries.
+The bilingual admin panel is available at `http://127.0.0.1:8000/admin/login`. Its responsive left sidebar links to the dashboard, status-filtered clinic submissions, contact inquiries, outbound leads, and user accounts (where permitted). A theme control switches between light and dark mode and remembers the selection. Dashboard activity can be filtered by recent days or months, grouped by day, week, or month, or set to a custom date range; monthly averages, submission statuses, conversion rates, and top submission countries are also shown.
 
-Clinic submission statuses are pending, accepted, refused, or meeting. Super admins can change a submission's status from its details page; admins can view the status but cannot change it. Submission and contact inquiry lists can be exported as UTF-8 CSV files that open in Excel. When updating an existing deployment, run `php artisan migrate` to add the submission status field.
+Clinic submission statuses are pending, accepted, refused, or meeting. Super admins can change a submission's status from its details page; admins can view the status but cannot change it. Submission and contact inquiry lists can be exported as UTF-8 CSV files that open in Excel. When updating an existing deployment, run `php artisan migrate` to add the submission status and outbound-lead tables.
 
 After configuring the database and running migrations/seeds, create the initial super-admin interactively:
 
@@ -85,7 +85,7 @@ cd backend
 php artisan admin:create-super-admin
 ```
 
-The command prompts for the account name, email, and a password of at least 12 characters containing uppercase, lowercase, and numeric characters. No default admin credentials are created. Super admins can manage clinic submissions, contact inquiries, and admin accounts; admins can view, add, and edit submissions and inquiries, but cannot delete records, manage admin accounts, or change submission statuses. Both roles can use the English and Spanish interface.
+The command prompts for the account name, email, and a password of at least 12 characters containing uppercase, lowercase, and numeric characters. No default admin credentials are created. Super admins can manage clinic submissions, contact inquiries, outbound leads, and user accounts; admins can view, add, and edit submissions and inquiries, but cannot delete records, manage user accounts, or change submission statuses. Super admins can create cold-caller accounts from user management. Cold callers can create and manage only their own outbound leads; only super admins can view all leads or reassign a lead. All roles can use the English and Spanish interface.
 
 Keep `SESSION_DRIVER=database` in production and use HTTPS so admin authentication and CSRF-protected requests use secure sessions. The first super admin is created directly by the Artisan command; subsequent admin accounts are managed in the panel.
 

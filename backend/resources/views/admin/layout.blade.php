@@ -17,9 +17,11 @@
     <div class="admin-shell">
         <input class="sidebar-toggle-control" type="checkbox" id="admin-sidebar-toggle">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="{{ route('admin.dashboard') }}">{{ __('admin.brand') }}</a>
+            <a class="admin-brand" href="{{ auth()->user()->hasRole('cold-caller') ? route('admin.outbound-leads.index') : route('admin.dashboard') }}">{{ __('admin.brand') }}</a>
             <nav class="admin-nav" aria-label="{{ __('admin.dashboard') }}">
-                <a @class(['active' => request()->routeIs('admin.dashboard')]) href="{{ route('admin.dashboard') }}">{{ __('admin.dashboard') }}</a>
+                @can('admin.access')
+                    <a @class(['active' => request()->routeIs('admin.dashboard')]) href="{{ route('admin.dashboard') }}">{{ __('admin.dashboard') }}</a>
+                @endcan
                 @can('clinic-submissions.view')
                     <details class="sidebar-group" @if (request()->routeIs('admin.clinic-submissions.*')) open @endif>
                         <summary>{{ __('admin.clinic_submissions') }}</summary>
@@ -35,6 +37,9 @@
                 @endcan
                 @can('contact-inquiries.view')
                     <a @class(['active' => request()->routeIs('admin.contact-inquiries.*')]) href="{{ route('admin.contact-inquiries.index') }}">{{ __('admin.contact_inquiries') }}</a>
+                @endcan
+                @can('outbound-leads.view')
+                    <a @class(['active' => request()->routeIs('admin.outbound-leads.*')]) href="{{ route('admin.outbound-leads.index') }}">{{ __('admin.outbound_leads') }}</a>
                 @endcan
                 @can('admin-users.manage')
                     <a @class(['active' => request()->routeIs('admin.users.*')]) href="{{ route('admin.users.index') }}">{{ __('admin.team_members') }}</a>

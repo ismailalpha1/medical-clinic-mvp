@@ -14,7 +14,10 @@ class UserController extends Controller
     public function index(): View
     {
         return view('admin.users.index', [
-            'users' => User::with('roles')->whereHas('roles')->orderBy('name')->paginate(20),
+            'users' => User::with('roles')
+                ->whereHas('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin', 'cold-caller']))
+                ->orderBy('name')
+                ->paginate(20),
         ]);
     }
 
@@ -28,7 +31,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['admin', 'super-admin'])],
+            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller'])],
         ]);
         $temporaryPassword = bin2hex(random_bytes(24));
         $user = User::create([
@@ -50,29 +53,29 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
 
         return view('admin.users.form', ['adminUser' => $user]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['admin', 'super-admin'])],
+            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller'])],
             'is_active' => ['required', 'boolean'],
         ]);
 
         if ($user->is(auth()->user())
-            && ($validated['role'] !== 'super-admin' || !$validated['is_active'])) {
+            && ($validated['role'] !== 'super-admin' || ! $validated['is_active'])) {
             return back()->withErrors(['role' => __('admin.cannot_change_own_access')])->withInput();
         }
 
         $removingActiveSuperAdmin = $user->hasRole('super-admin')
-            && ($validated['role'] !== 'super-admin' || !$validated['is_active'])
+            && ($validated['role'] !== 'super-admin' || ! $validated['is_active'])
             && $user->is_active;
         if ($removingActiveSuperAdmin
             && User::role('super-admin')->where('is_active', true)->count() <= 1) {
@@ -92,7 +95,7 @@ class UserController extends Controller
 
     public function resetPassword(User $user): RedirectResponse
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
 
         if ($user->is(auth()->user())) {
             return back()->withErrors(['user' => __('admin.cannot_reset_own_password')]);

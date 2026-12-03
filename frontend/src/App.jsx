@@ -1,10 +1,10 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import About from './pages/About'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
-import ClinicRegistration from './pages/ClinicRegistration'
 import ClinicRegistrationWizard from './pages/ClinicRegistrationWizard'
+import NotFound from './pages/NotFound'
 import ChatbotWidget from './components/ChatbotWidget'
 import LanguageSwitcher from './components/LanguageSwitcher'
 import { useTranslation } from 'react-i18next'
@@ -62,7 +62,7 @@ function Layout() {
         </nav>
         <div className="site-header-actions">
           <LanguageSwitcher />
-          <Link className="button button-small" to="/register-clinic">{t('nav.register')}</Link>
+          <Link className="button button-small" to="/register-clinic-wizzard">{t('nav.register')}</Link>
         </div>
         <button
           ref={menuButtonRef}
@@ -107,7 +107,7 @@ function Layout() {
               </nav>
               <div className="mobile-side-menu-actions">
                 <LanguageSwitcher />
-                <Link className="button" to="/register-clinic" onClick={() => setMobileMenuOpen(false)}>
+                <Link className="button" to="/register-clinic-wizzard" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.register')}
                 </Link>
               </div>
@@ -121,9 +121,10 @@ function Layout() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/register-clinic" element={<ClinicRegistration />} />
-          <Route path="/register-clinic-wizard" element={<ClinicRegistrationWizard />} />
-          <Route path="*" element={<section className="container section"><h1>{t('notFound.title')}</h1><Link to="/">{t('notFound.returnHome')}</Link></section>} />
+          <Route path="/register-clinic-wizzard" element={<ClinicRegistrationWizard />} />
+          <Route path="/register-clinic" element={<Navigate to="/register-clinic-wizzard" replace />} />
+          <Route path="/register-clinic-wizard" element={<Navigate to="/register-clinic-wizzard" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <footer className="footer">

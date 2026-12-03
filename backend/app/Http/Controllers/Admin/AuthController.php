@@ -24,7 +24,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt([
+        if (! Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
             'is_active' => true,
@@ -36,7 +36,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user = $request->user();
 
-        if (!$user->can('admin.access')) {
+        if (! $user->can('admin.access') && ! $user->can('outbound-leads.view')) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -45,11 +45,17 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        return redirect()->intended(
-            $user->must_change_password
-                ? route('admin.password.edit')
-                : route('admin.dashboard'),
-        );
+        $destination = $user->hasRole('cold-caller')
+            ? route('admin.outbound-leads.index')
+            : route('admin.dashboard');
+
+        if ($user->must_change_password) {
+            return redirect()->route('admin.password.edit');
+        }
+
+        return $user->hasRole('cold-caller')
+            ? redirect()->route('admin.outbound-leads.index')
+            : redirect()->intended($destination);
     }
 
     public function updateLocale(Request $request): RedirectResponse
@@ -87,7 +93,9 @@ class AuthController extends Controller
         $user->save();
         $request->session()->regenerate();
 
-        return redirect()->route('admin.dashboard')
+        return redirect()->route($user->hasRole('cold-caller')
+            ? 'admin.outbound-leads.index'
+            : 'admin.dashboard')
             ->with('status', __('admin.password_updated'));
     }
 }

@@ -33,7 +33,7 @@
             </thead>
             <tbody>
                 @forelse ($users as $adminUser)
-                    @php($roleKey = $adminUser->hasRole('super-admin') ? 'role_super_admin' : 'role_admin')
+                    @php($roleKey = $adminUser->hasRole('super-admin') ? 'role_super_admin' : ($adminUser->hasRole('cold-caller') ? 'role_cold_caller' : 'role_admin'))
                     <tr>
                         <td data-label="{{ __('admin.name') }}">{{ $adminUser->name }}</td>
                         <td data-label="{{ __('admin.email') }}">{{ $adminUser->email }}</td>

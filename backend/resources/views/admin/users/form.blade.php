@@ -24,9 +24,11 @@
         </label>
         <label class="form-field">
             <span>{{ __('admin.role') }}</span>
+            @php($selectedRole = old('role', $adminUser ? ($adminUser->hasRole('super-admin') ? 'super-admin' : ($adminUser->hasRole('cold-caller') ? 'cold-caller' : 'admin')) : 'admin'))
             <select name="role" required>
-                <option value="admin" @selected(old('role', $adminUser?->hasRole('super-admin') ? 'super-admin' : 'admin') === 'admin')>{{ __('admin.role_admin') }}</option>
-                <option value="super-admin" @selected(old('role', $adminUser?->hasRole('super-admin') ? 'super-admin' : 'admin') === 'super-admin')>{{ __('admin.role_super_admin') }}</option>
+                <option value="admin" @selected($selectedRole === 'admin')>{{ __('admin.role_admin') }}</option>
+                <option value="super-admin" @selected($selectedRole === 'super-admin')>{{ __('admin.role_super_admin') }}</option>
+                <option value="cold-caller" @selected($selectedRole === 'cold-caller')>{{ __('admin.role_cold_caller') }}</option>
             </select>
             @error('role') <small>{{ __('admin.correct_errors') }}</small> @enderror
         </label>

@@ -123,6 +123,17 @@ button, input, select, textarea { font: inherit; }
 .chart-point-inquiries { fill: #e6a23c; }
 .chart-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: -4px 12px 0; color: #718187; font-size: 11px; text-align: center; }
 .analytics-card { padding: 22px; }
+.analytics-filters, .lead-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 12px; margin-top: 20px; padding: 15px; border: 1px solid #e6eeed; border-radius: 10px; background: #f8fbfa; }
+.analytics-filters .form-field, .lead-filters .form-field { gap: 5px; font-size: 11px; }
+.analytics-filters .form-field input, .analytics-filters .form-field select, .lead-filters .form-field input, .lead-filters .form-field select { min-height: 38px; padding: 8px 10px; font-size: 12px; }
+.analytics-filter-actions { display: flex; align-items: center; gap: 13px; padding-bottom: 1px; white-space: nowrap; }
+.analytics-filter-actions .button { min-height: 38px; padding: 9px 13px; }
+.lead-filters { grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1fr) auto; margin: 0 0 18px; }
+.lead-status-new { background: #edf3ff; color: #315a9a; }
+.lead-status-contacted { background: #edf7f4; color: #176d60; }
+.lead-status-followup { background: #fff5e5; color: #946200; }
+.lead-status-qualified { background: #eaf8f1; color: #16734d; }
+.lead-status-notinterested { background: #f0eeee; color: #667176; }
 .metric-row { margin-top: 14px; }
 .status-metric-link { border-radius: 7px; padding: 3px 4px; transition: background .16s; }
 .status-metric-link:hover { background: #f1f8f6; }
@@ -229,6 +240,8 @@ button, input, select, textarea { font: inherit; }
     .page-heading { align-items: flex-start; flex-direction: column; }
     .dashboard-grid { grid-template-columns: 1fr; }
     .analytics-grid { grid-template-columns: 1fr; }
+    .analytics-filters, .lead-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .analytics-filter-actions { flex-wrap: wrap; }
     .analytics-chart-card { grid-column: auto; }
     .analytics-heading { flex-direction: column; }
     .chart-legend { justify-content: flex-start; }
@@ -306,6 +319,7 @@ button, input, select, textarea { font: inherit; }
 :root[data-theme="dark"] .sidebar-toggle { border-color: #3a5058; color: #e0efec; }
 :root[data-theme="dark"] .status-metric-link:hover { background: #21343c; }
 :root[data-theme="dark"] .admin-table th { background: #203239; color: #adc2bf; }
+:root[data-theme="dark"] .analytics-filters, :root[data-theme="dark"] .lead-filters { border-color: #2a3c43; background: #16252b; }
 :root[data-theme="dark"] .admin-table th,
 :root[data-theme="dark"] .admin-table td,
 :root[data-theme="dark"] .details-grid > div { border-color: #2a3c43; }
@@ -317,6 +331,11 @@ button, input, select, textarea { font: inherit; }
 :root[data-theme="dark"] .status-refused,
 :root[data-theme="dark"] .status-disabled { background: #4a2a2a; color: #f2a5a0; }
 :root[data-theme="dark"] .status-meeting { background: #263d5c; color: #a9c5f6; }
+:root[data-theme="dark"] .lead-status-new { background: #263d5c; color: #a9c5f6; }
+:root[data-theme="dark"] .lead-status-contacted { background: #1d4035; color: #a4e7c5; }
+:root[data-theme="dark"] .lead-status-followup { background: #493b21; color: #f0c56f; }
+:root[data-theme="dark"] .lead-status-qualified { background: #1e4438; color: #8fe0bc; }
+:root[data-theme="dark"] .lead-status-notinterested { background: #364349; color: #c1ccce; }
 :root[data-theme="dark"] .metric-track { background: #2a3c43; }
 :root[data-theme="dark"] .chart-gridline { stroke: #30434a; }
 :root[data-theme="dark"] .chart-point { stroke: #1a2a31; }

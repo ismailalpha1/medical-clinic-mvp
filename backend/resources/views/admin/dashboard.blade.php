@@ -49,22 +49,56 @@
             <div class="analytics-heading">
                 <div>
                     <h2>{{ __('admin.monthly_trend') }}</h2>
-                    <p>{{ __('admin.last_six_months') }}</p>
+                    <p>{{ __('admin.activity_period_'.$filters['period']) }} · {{ __('admin.activity_range_'.$filters['range']) }}</p>
                 </div>
                 <div class="chart-legend">
                     <span><i class="legend-dot legend-submissions"></i>{{ __('admin.clinic_submissions') }}</span>
                     <span><i class="legend-dot legend-inquiries"></i>{{ __('admin.contact_inquiries') }}</span>
                 </div>
             </div>
+            <form action="{{ route('admin.dashboard') }}" method="get" class="analytics-filters">
+                <label class="form-field">
+                    <span>{{ __('admin.date_range') }}</span>
+                    <select name="range">
+                        @foreach (['7d', '30d', '90d', '6m', '12m', 'custom'] as $rangeOption)
+                            <option value="{{ $rangeOption }}" @selected($filters['range'] === $rangeOption)>{{ __('admin.activity_range_'.$rangeOption) }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="form-field">
+                    <span>{{ __('admin.group_by') }}</span>
+                    <select name="period">
+                        @foreach (['day', 'week', 'month'] as $periodOption)
+                            <option value="{{ $periodOption }}" @selected($filters['period'] === $periodOption)>{{ __('admin.activity_period_'.$periodOption) }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="form-field">
+                    <span>{{ __('admin.start_date') }}</span>
+                    <input type="date" name="start_date" value="{{ $filters['start_date'] }}">
+                </label>
+                <label class="form-field">
+                    <span>{{ __('admin.end_date') }}</span>
+                    <input type="date" name="end_date" value="{{ $filters['end_date'] }}">
+                </label>
+                <div class="analytics-filter-actions">
+                    <button class="button" type="submit">{{ __('admin.apply_filters') }}</button>
+                    <a class="text-action" href="{{ route('admin.dashboard') }}">{{ __('admin.reset_filters') }}</a>
+                </div>
+            </form>
             @php
                 $chartMax = max(1, (int) $monthlyTrend->flatMap(fn ($month) => [$month['submissions'], $month['inquiries']])->max());
-                $chartPoints = $monthlyTrend->values()->map(function ($month, $index) use ($chartMax) {
+                $pointCount = $monthlyTrend->count();
+                $chartPoints = $monthlyTrend->values()->map(function ($month, $index) use ($chartMax, $pointCount) {
                     return [
-                        'x' => 28 + ($index * 108),
+                        'x' => $pointCount === 1 ? 300 : 28 + ($index * 544 / max(1, $pointCount - 1)),
                         'submissionY' => 145 - ($month['submissions'] / $chartMax * 120),
                         'inquiryY' => 145 - ($month['inquiries'] / $chartMax * 120),
                     ];
                 });
+                $chartLabelStep = max(1, (int) ceil($monthlyTrend->count() / 7));
+                $chartLabelCount = (int) ceil($monthlyTrend->count() / $chartLabelStep);
+                if ($monthlyTrend->count() > 0 && ($monthlyTrend->count() - 1) % $chartLabelStep !== 0) $chartLabelCount++;
             @endphp
             <div class="chart-wrap">
                 <svg class="trend-chart" viewBox="0 0 600 180" role="img" aria-label="{{ __('admin.monthly_trend') }}">
@@ -79,9 +113,11 @@
                     @endforeach
                 </svg>
             </div>
-            <div class="chart-labels">
-                @foreach ($monthlyTrend as $month)
-                    <span>{{ $month['label'] }}</span>
+            <div class="chart-labels" style="grid-template-columns: repeat({{ max(1, $chartLabelCount) }}, minmax(0, 1fr))">
+                @foreach ($monthlyTrend as $index => $month)
+                    @if ($index % $chartLabelStep === 0 || $loop->last)
+                        <span>{{ $month['label'] }}</span>
+                    @endif
                 @endforeach
             </div>
         </article>
