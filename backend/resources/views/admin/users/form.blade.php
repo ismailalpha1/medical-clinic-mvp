@@ -24,13 +24,20 @@
         </label>
         <label class="form-field">
             <span>{{ __('admin.role') }}</span>
-            @php($selectedRole = old('role', $adminUser ? ($adminUser->hasRole('super-admin') ? 'super-admin' : ($adminUser->hasRole('cold-caller') ? 'cold-caller' : 'admin')) : 'admin'))
+            @php($selectedRole = old('role', $adminUser ? ($adminUser->hasRole('super-admin') ? 'super-admin' : ($adminUser->hasRole('sales-manager') ? 'sales-manager' : ($adminUser->hasRole('cold-caller') ? 'cold-caller' : 'admin'))) : 'admin'))
             <select name="role" required>
                 <option value="admin" @selected($selectedRole === 'admin')>{{ __('admin.role_admin') }}</option>
                 <option value="super-admin" @selected($selectedRole === 'super-admin')>{{ __('admin.role_super_admin') }}</option>
+                <option value="sales-manager" @selected($selectedRole === 'sales-manager')>{{ __('admin.role_sales_manager') }}</option>
                 <option value="cold-caller" @selected($selectedRole === 'cold-caller')>{{ __('admin.role_cold_caller') }}</option>
             </select>
             @error('role') <small>{{ __('admin.correct_errors') }}</small> @enderror
+        </label>
+        <label class="form-field">
+            <span>{{ __('admin.commission_rate_percent') }}</span>
+            <input type="number" name="commission_rate" min="0" max="100" step="0.01"
+                value="{{ old('commission_rate', number_format(($adminUser?->commission_rate_basis_points ?? 0) / 100, 2, '.', '')) }}">
+            @error('commission_rate') <small>{{ __('admin.correct_errors') }}</small> @enderror
         </label>
         @if ($adminUser)
             <label class="form-field">

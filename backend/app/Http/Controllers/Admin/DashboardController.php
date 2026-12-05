@@ -49,7 +49,7 @@ class DashboardController extends Controller
             'clinicSubmissionCount' => $submissionCount,
             'contactInquiryCount' => ContactInquiry::count(),
             'adminAccountCount' => auth()->user()->can('admin-users.manage')
-                ? User::whereHas('roles')->count()
+                ? User::whereHas('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin']))->count()
                 : null,
             'statusCounts' => $statusCounts,
             'acceptedRate' => $submissionCount === 0

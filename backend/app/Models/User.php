@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'must_change_password'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'must_change_password', 'commission_rate_basis_points'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -37,5 +37,20 @@ class User extends Authenticatable
     public function outboundLeads(): HasMany
     {
         return $this->hasMany(OutboundLead::class, 'owner_id');
+    }
+
+    public function leadActivities(): HasMany
+    {
+        return $this->hasMany(OutboundLeadActivity::class);
+    }
+
+    public function outboundSales(): HasMany
+    {
+        return $this->hasMany(OutboundSale::class, 'seller_id');
+    }
+
+    public function monthlySalesTargets(): HasMany
+    {
+        return $this->hasMany(SellerMonthlyTarget::class, 'seller_id');
     }
 }

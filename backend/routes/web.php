@@ -5,7 +5,10 @@ use App\Http\Controllers\Admin\ClinicSubmissionController as AdminClinicSubmissi
 use App\Http\Controllers\Admin\ContactInquiryController as AdminContactInquiryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\OutboundLeadActivityController;
 use App\Http\Controllers\Admin\OutboundLeadController;
+use App\Http\Controllers\Admin\OutboundSaleController;
+use App\Http\Controllers\Admin\SalesPerformanceController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
@@ -24,7 +27,7 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
 
     Route::post('/language', [AuthController::class, 'updateLocale'])->name('language');
 
-    Route::middleware(['auth', 'admin.active', 'role:super-admin|admin|cold-caller'])->group(function (): void {
+    Route::middleware(['auth', 'admin.active', 'role:super-admin|admin|cold-caller|sales-manager'])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/password', [AuthController::class, 'editPassword'])->name('password.edit');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password.update');
@@ -106,12 +109,21 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
                 ->name('outbound-leads.')
                 ->group(function (): void {
                     Route::get('/', [OutboundLeadController::class, 'index'])->name('index');
+                    Route::post('/bulk', [OutboundLeadController::class, 'bulkUpdate'])
+                        ->middleware('permission:outbound-leads.assign')
+                        ->name('bulk');
                     Route::get('/create', [OutboundLeadController::class, 'create'])
                         ->middleware('permission:outbound-leads.create')
                         ->name('create');
                     Route::post('/', [OutboundLeadController::class, 'store'])
                         ->middleware('permission:outbound-leads.create')
                         ->name('store');
+                    Route::post('/{lead}/activities', [OutboundLeadActivityController::class, 'store'])
+                        ->middleware('permission:outbound-activities.create')
+                        ->name('activities.store');
+                    Route::post('/{lead}/sales', [OutboundSaleController::class, 'store'])
+                        ->middleware('permission:outbound-sales.create')
+                        ->name('sales.store');
                     Route::get('/{lead}', [OutboundLeadController::class, 'show'])->name('show');
                     Route::get('/{lead}/edit', [OutboundLeadController::class, 'edit'])
                         ->middleware('permission:outbound-leads.update')
@@ -123,6 +135,20 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
                         ->middleware('permission:outbound-leads.delete')
                         ->name('destroy');
                 });
+
+            Route::put('/outbound-sales/{sale}', [OutboundSaleController::class, 'update'])
+                ->middleware('permission:outbound-sales.update')
+                ->name('outbound-sales.update');
+            Route::post('/outbound-sales/{sale}/transactions', [OutboundSaleController::class, 'storeTransaction'])
+                ->middleware('permission:outbound-sales.transactions')
+                ->name('outbound-sales.transactions.store');
+
+            Route::get('/sales-performance', [SalesPerformanceController::class, 'index'])
+                ->middleware('permission:sales-reports.view')
+                ->name('sales-performance.index');
+            Route::put('/sales-performance/{seller}/target', [SalesPerformanceController::class, 'saveTarget'])
+                ->middleware('permission:sales-targets.manage')
+                ->name('sales-performance.target');
         });
     });
 });

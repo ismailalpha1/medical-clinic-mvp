@@ -36,7 +36,9 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user = $request->user();
 
-        if (! $user->can('admin.access') && ! $user->can('outbound-leads.view')) {
+        if (! $user->can('admin.access')
+            && ! $user->can('outbound-leads.view')
+            && ! $user->can('sales-reports.view')) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -47,15 +49,19 @@ class AuthController extends Controller
 
         $destination = $user->hasRole('cold-caller')
             ? route('admin.outbound-leads.index')
-            : route('admin.dashboard');
+            : ($user->hasRole('sales-manager')
+                ? route('admin.sales-performance.index')
+                : route('admin.dashboard'));
 
         if ($user->must_change_password) {
             return redirect()->route('admin.password.edit');
         }
 
-        return $user->hasRole('cold-caller')
-            ? redirect()->route('admin.outbound-leads.index')
-            : redirect()->intended($destination);
+        if ($user->hasAnyRole(['cold-caller', 'sales-manager'])) {
+            return redirect()->to($destination);
+        }
+
+        return redirect()->intended($destination);
     }
 
     public function updateLocale(Request $request): RedirectResponse
@@ -93,9 +99,11 @@ class AuthController extends Controller
         $user->save();
         $request->session()->regenerate();
 
-        return redirect()->route($user->hasRole('cold-caller')
-            ? 'admin.outbound-leads.index'
-            : 'admin.dashboard')
+        return redirect()->route(match (true) {
+            $user->hasRole('cold-caller') => 'admin.outbound-leads.index',
+            $user->hasRole('sales-manager') => 'admin.sales-performance.index',
+            default => 'admin.dashboard',
+        })
             ->with('status', __('admin.password_updated'));
     }
 }

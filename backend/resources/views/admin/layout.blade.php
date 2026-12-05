@@ -17,7 +17,7 @@
     <div class="admin-shell">
         <input class="sidebar-toggle-control" type="checkbox" id="admin-sidebar-toggle">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="{{ auth()->user()->hasRole('cold-caller') ? route('admin.outbound-leads.index') : route('admin.dashboard') }}">{{ __('admin.brand') }}</a>
+            <a class="admin-brand" href="{{ auth()->user()->hasRole('cold-caller') ? route('admin.outbound-leads.index') : (auth()->user()->hasRole('sales-manager') ? route('admin.sales-performance.index') : route('admin.dashboard')) }}">{{ __('admin.brand') }}</a>
             <nav class="admin-nav" aria-label="{{ __('admin.dashboard') }}">
                 @can('admin.access')
                     <a @class(['active' => request()->routeIs('admin.dashboard')]) href="{{ route('admin.dashboard') }}">{{ __('admin.dashboard') }}</a>
@@ -40,6 +40,9 @@
                 @endcan
                 @can('outbound-leads.view')
                     <a @class(['active' => request()->routeIs('admin.outbound-leads.*')]) href="{{ route('admin.outbound-leads.index') }}">{{ __('admin.outbound_leads') }}</a>
+                @endcan
+                @can('sales-reports.view')
+                    <a @class(['active' => request()->routeIs('admin.sales-performance.*')]) href="{{ route('admin.sales-performance.index') }}">{{ __('admin.sales_performance') }}</a>
                 @endcan
                 @can('admin-users.manage')
                     <a @class(['active' => request()->routeIs('admin.users.*')]) href="{{ route('admin.users.index') }}">{{ __('admin.team_members') }}</a>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminIsActive;
+use App\Http\Middleware\RequirePasswordChange;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,13 +20,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
-            'admin.active' => \App\Http\Middleware\EnsureAdminIsActive::class,
-            'admin.password.changed' => \App\Http\Middleware\RequirePasswordChange::class,
+            'admin.active' => EnsureAdminIsActive::class,
+            'admin.password.changed' => RequirePasswordChange::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->hasRole('cold-caller')
-            ? route('admin.outbound-leads.index')
-            : route('admin.dashboard'));
+        $middleware->redirectUsersTo(fn (Request $request) => match (true) {
+            $request->user()?->hasRole('cold-caller') => route('admin.outbound-leads.index'),
+            $request->user()?->hasRole('sales-manager') => route('admin.sales-performance.index'),
+            default => route('admin.dashboard'),
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

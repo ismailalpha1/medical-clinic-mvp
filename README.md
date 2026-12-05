@@ -74,9 +74,16 @@ API base URL: `http://127.0.0.1:8000/api`
 
 ## Admin panel
 
-The bilingual admin panel is available at `http://127.0.0.1:8000/admin/login`. Its responsive left sidebar links to the dashboard, status-filtered clinic submissions, contact inquiries, outbound leads, and user accounts (where permitted). A theme control switches between light and dark mode and remembers the selection. Dashboard activity can be filtered by recent days or months, grouped by day, week, or month, or set to a custom date range; monthly averages, submission statuses, conversion rates, and top submission countries are also shown.
+The bilingual admin panel is available at `http://127.0.0.1:8000/admin/login`. Its responsive left sidebar links to the dashboard, status-filtered clinic submissions, contact inquiries, the outbound sales CRM, sales performance, and user accounts (where permitted). A theme control switches between light and dark mode and remembers the selection. Dashboard activity can be filtered by recent days or months, grouped by day, week, or month, or set to a custom date range; monthly averages, submission statuses, conversion rates, and top submission countries are also shown.
 
-Clinic submission statuses are pending, accepted, refused, or meeting. Super admins can change a submission's status from its details page; admins can view the status but cannot change it. Submission and contact inquiry lists can be exported as UTF-8 CSV files that open in Excel. When updating an existing deployment, run `php artisan migrate` to add the submission status and outbound-lead tables.
+Clinic submission statuses are pending, accepted, refused, or meeting. Super admins can change a submission's status from its details page; admins can view the status but cannot change it. Submission and contact inquiry lists can be exported as UTF-8 CSV files that open in Excel. When updating an existing deployment, run these commands from `backend/` to add the new tables and seed the latest roles and permissions:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=AdminRoleSeeder
+```
+
+The role seeder is idempotent and creates the CRM roles and permissions, including `cold-caller` and `sales-manager`. Run it before assigning either role to a user.
 
 After configuring the database and running migrations/seeds, create the initial super-admin interactively:
 
@@ -85,7 +92,19 @@ cd backend
 php artisan admin:create-super-admin
 ```
 
-The command prompts for the account name, email, and a password of at least 12 characters containing uppercase, lowercase, and numeric characters. No default admin credentials are created. Super admins can manage clinic submissions, contact inquiries, outbound leads, and user accounts; admins can view, add, and edit submissions and inquiries, but cannot delete records, manage user accounts, or change submission statuses. Super admins can create cold-caller accounts from user management. Cold callers can create and manage only their own outbound leads; only super admins can view all leads or reassign a lead. All roles can use the English and Spanish interface.
+The command prompts for the account name, email, and a password of at least 12 characters containing uppercase, lowercase, and numeric characters. No default admin credentials are created. Super admins can manage clinic submissions, contact inquiries, outbound sales, and user accounts. Admins retain their existing submission and inquiry permissions, without access to sales records or team accounts. Super admins can create seller and sales-manager accounts in user management.
+
+### Outbound sales CRM
+
+- **Sellers (Cold Caller):** Can see and manage only their assigned leads, log calls/emails/meetings/notes, schedule follow-ups, create opportunities, and record a lost deal. They cannot verify a deal as won, enter payments/refunds, or see teammates' leads.
+- **Sales Managers:** Can view the team pipeline, distribute new manager-created leads round-robin, reassign or recycle inactive leads, bulk-update selected leads, verify wins/cancellations, record payments/refunds and direct delivery costs, configure monthly targets and seller commission rates, and review team performance.
+- **Super admins:** Retain full CRM access and can delete leads and manage user accounts. Existing admins do not receive sales permissions.
+
+The pipeline keeps the prior statuses and adds attempting contact, connected, proposal, won, lost, disqualified, and nurture. Lead source, normalized-phone/email duplicate prevention, a visible priority score, 14-day inactivity filtering, next-follow-up sorting, ownership history, and a chronological interaction log support daily work. The priority score is a transparent triage aid based on pipeline stage, follow-up due time, and time since last touch—not an automated qualification decision. Managers can recycle selected leads to the next active seller; every reassignment is recorded.
+
+Opportunities use EUR and can be won only by a sales manager or super admin. Revenue is recorded from payment transactions less refunds, not from contract value alone. Refunds reduce commission using the commission-rate snapshot captured when the deal is marked won. Sellers' rates and monthly targets are configured in **Sales performance**. The initial score weights are 40% won deals, 40% net collected revenue, 15% qualified leads, and 5% follow-up completion; each attainment component is capped at 100%, and score weights are normalized across metrics with configured targets. Call and connection targets are coaching indicators and do not directly increase the score.
+
+Reports include calls, connections, qualified leads, qualified-to-won conversion, won contract value, average deal value, collected net revenue, revenue per call, refunds, cancellations, commission, follow-up completion, and average first-response time. “Contribution after commission and direct cost” excludes overhead and taxes, so it is not accounting profit. Activity and sales are manually recorded; no telephony or payment-provider integration is included.
 
 Keep `SESSION_DRIVER=database` in production and use HTTPS so admin authentication and CSRF-protected requests use secure sessions. The first super admin is created directly by the Artisan command; subsequent admin accounts are managed in the panel.
 

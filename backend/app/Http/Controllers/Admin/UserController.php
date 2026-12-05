@@ -15,7 +15,7 @@ class UserController extends Controller
     {
         return view('admin.users.index', [
             'users' => User::with('roles')
-                ->whereHas('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin', 'cold-caller']))
+                ->whereHas('roles', fn ($query) => $query->whereIn('name', ['admin', 'super-admin', 'cold-caller', 'sales-manager']))
                 ->orderBy('name')
                 ->paginate(20),
         ]);
@@ -31,7 +31,8 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller'])],
+            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller', 'sales-manager'])],
+            'commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
         $temporaryPassword = bin2hex(random_bytes(24));
         $user = User::create([
@@ -40,6 +41,7 @@ class UserController extends Controller
             'password' => $temporaryPassword,
             'is_active' => true,
             'must_change_password' => true,
+            'commission_rate_basis_points' => (int) round(((float) ($validated['commission_rate'] ?? 0)) * 100),
         ]);
         $user->assignRole($validated['role']);
 
@@ -53,19 +55,20 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller', 'sales-manager']), 404);
 
         return view('admin.users.form', ['adminUser' => $user]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller', 'sales-manager']), 404);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller'])],
+            'role' => ['required', Rule::in(['admin', 'super-admin', 'cold-caller', 'sales-manager'])],
+            'commission_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -86,6 +89,7 @@ class UserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'is_active' => $validated['is_active'],
+            'commission_rate_basis_points' => (int) round(((float) ($validated['commission_rate'] ?? 0)) * 100),
         ]);
         $user->syncRoles($validated['role']);
 
@@ -95,7 +99,7 @@ class UserController extends Controller
 
     public function resetPassword(User $user): RedirectResponse
     {
-        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller']), 404);
+        abort_unless($user->hasAnyRole(['admin', 'super-admin', 'cold-caller', 'sales-manager']), 404);
 
         if ($user->is(auth()->user())) {
             return back()->withErrors(['user' => __('admin.cannot_reset_own_password')]);

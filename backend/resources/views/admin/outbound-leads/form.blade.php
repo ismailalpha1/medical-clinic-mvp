@@ -28,20 +28,38 @@
                 </label>
             @endforeach
             <label class="form-field">
+                <span>{{ __('admin.lead_source') }}</span>
+                <select name="source">
+                    <option value="">{{ __('admin.select_source') }}</option>
+                    @foreach (\App\Models\OutboundLead::SOURCES as $source)
+                        <option value="{{ $source }}" @selected(old('source', $lead?->source ?? '') === $source)>{{ __('admin.source_'.$source) }}</option>
+                    @endforeach
+                </select>
+                @error('source') <small>{{ __('admin.correct_errors') }}</small> @enderror
+            </label>
+            <label class="form-field">
                 <span>{{ __('admin.status') }}</span>
                 <select name="status" required>
-                    @foreach (\App\Models\OutboundLead::STATUSES as $leadStatus)
+                    @foreach (array_diff(\App\Models\OutboundLead::STATUSES, ['won']) as $leadStatus)
                         <option value="{{ $leadStatus }}" @selected(old('status', $lead?->status ?? 'new') === $leadStatus)>{{ __('admin.outbound_status_'.$leadStatus) }}</option>
                     @endforeach
                 </select>
                 @error('status') <small>{{ __('admin.correct_errors') }}</small> @enderror
             </label>
-            @if ($lead && auth()->user()->hasRole('super-admin'))
+            <label class="form-field">
+                <span>{{ __('admin.next_follow_up') }}</span>
+                <input type="datetime-local" name="follow_up_at" value="{{ old('follow_up_at', $lead?->follow_up_at?->format('Y-m-d\TH:i') ?? '') }}">
+                @error('follow_up_at') <small>{{ __('admin.correct_errors') }}</small> @enderror
+            </label>
+            @if (auth()->user()->hasAnyRole(['super-admin', 'sales-manager']))
                 <label class="form-field">
                     <span>{{ __('admin.lead_owner') }}</span>
-                    <select name="owner_id" required>
+                    <select name="owner_id">
+                        @unless ($lead)
+                            <option value="">{{ __('admin.assign_round_robin') }}</option>
+                        @endunless
                         @foreach ($owners as $owner)
-                            <option value="{{ $owner->id }}" @selected((string) old('owner_id', $lead->owner_id) === (string) $owner->id)>{{ $owner->name }}</option>
+                            <option value="{{ $owner->id }}" @selected((string) old('owner_id', $lead?->owner_id) === (string) $owner->id)>{{ $owner->name }}</option>
                         @endforeach
                     </select>
                     @error('owner_id') <small>{{ __('admin.correct_errors') }}</small> @enderror
