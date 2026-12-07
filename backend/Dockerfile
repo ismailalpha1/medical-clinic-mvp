@@ -11,6 +11,7 @@ RUN npm install --no-audit --no-fund \
 FROM php:8.4-cli
 
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
     git \
     unzip \
     libzip-dev \
@@ -21,6 +22,7 @@ RUN apt-get update && apt-get install -y \
     libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
+    && update-ca-certificates \
     && docker-php-ext-configure gd \
        --with-freetype \
        --with-jpeg \
