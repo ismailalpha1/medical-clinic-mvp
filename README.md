@@ -18,7 +18,7 @@ A lead-generation website built with React + Vite, Laravel API, and MySQL.
 
 ## Requirements
 - Node.js 20+
-- PHP 8.3+
+- PHP 8.4+
 - Composer 2
 - MySQL 8+
 - A mail provider / SMTP credentials for email notifications
