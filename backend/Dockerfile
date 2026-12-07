@@ -1,3 +1,13 @@
+FROM node:22-alpine AS assets
+
+WORKDIR /app
+
+COPY package.json vite.config.js ./
+COPY resources ./resources
+
+RUN npm install --no-audit --no-fund \
+    && npm run build
+
 FROM php:8.3-cli
 
 RUN apt-get update && apt-get install -y \
@@ -5,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     unzip \
     libzip-dev \
     libicu-dev \
+    libsqlite3-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
@@ -15,6 +26,7 @@ RUN apt-get update && apt-get install -y \
        --with-jpeg \
     && docker-php-ext-install \
        pdo_mysql \
+       pdo_sqlite \
        bcmath \
        intl \
        zip \
@@ -38,6 +50,8 @@ RUN composer install \
     --no-interaction \
     --prefer-dist \
     --no-progress
+
+COPY --from=assets /app/public/build ./public/build
 
 RUN chmod -R 775 storage bootstrap/cache
 
