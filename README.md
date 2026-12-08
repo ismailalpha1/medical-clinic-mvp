@@ -21,7 +21,7 @@ A lead-generation website built with React + Vite, Laravel API, and MySQL.
 - PHP 8.4+
 - Composer 2
 - MySQL 8+
-- A mail provider / SMTP credentials for email notifications
+- An email provider and credentials for email notifications
 
 ## 1. Create the Laravel application
 This project contains the application-specific Laravel files, not the full Laravel framework or `vendor/` directory.
@@ -52,16 +52,26 @@ DB_PASSWORD=
 Configure mail settings in `.env`. Example for SMTP:
 ```env
 MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
 MAIL_USERNAME=your_username
 MAIL_PASSWORD=your_password
-MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="no-reply@example.com"
 MAIL_FROM_NAME="${APP_NAME}"
 CLINIC_LEAD_NOTIFICATION_EMAIL="leads@example.com"
 ```
 Use your actual SMTP provider values. Do not commit real credentials.
+
+For a Render Free backend, outbound SMTP on ports 25, 465, and 587 is blocked. Use an email API over HTTPS instead. For Resend, verify a domain you own and configure these Render environment variables:
+```env
+MAIL_MAILER=resend
+RESEND_API_KEY=re_your_api_key
+MAIL_FROM_ADDRESS="Clinic Team <notifications@your-verified-domain.com>"
+MAIL_FROM_NAME="${APP_NAME}"
+CLINIC_LEAD_NOTIFICATION_EMAIL="your-inbox@example.com"
+```
+Keep the Resend API key only in the backend environment, never in Vercel or frontend variables.
 
 ## 3. Run backend
 ```bash
@@ -191,7 +201,7 @@ The form collects business contact details, clinic location/type, specialties, s
 
 ## Production checklist
 - Set `APP_ENV=production` and `APP_DEBUG=false`.
-- Use HTTPS and secure SMTP credentials.
+- Use HTTPS and keep email-provider credentials in the backend environment.
 - Configure exact frontend origin in `FRONTEND_URL` and review CORS.
 - Add rate limiting, spam protection (e.g. CAPTCHA), and abuse monitoring.
 - Keep the `/admin` panel behind its role permissions; create the initial super admin with `php artisan admin:create-super-admin` and protect production sessions with HTTPS.
@@ -201,4 +211,4 @@ The form collects business contact details, clinic location/type, specialties, s
 - Never send sensitive patient health information through this general lead form.
 
 ## Notes
-This is an MVP starter, not a complete production compliance package. Email delivery depends on valid SMTP configuration. Database persistence happens before the email attempt; mail failure is logged and the API still confirms that the submission was saved.
+This is an MVP starter, not a complete production compliance package. Email delivery depends on valid mail-provider configuration. Database persistence happens before the email attempt; mail failure is logged and the API still confirms that the submission was saved.
