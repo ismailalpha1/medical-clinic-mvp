@@ -35,6 +35,7 @@ export default function NotFound() {
               <Link to="/services">{t('nav.services')} <span aria-hidden="true">→</span></Link>
               <Link to="/about">{t('nav.about')} <span aria-hidden="true">→</span></Link>
               <Link to="/contact">{t('nav.contact')} <span aria-hidden="true">→</span></Link>
+              <Link to="/privacy-policy">{t('footer.privacyPolicy')} <span aria-hidden="true">→</span></Link>
             </div>
           </div>
         </div>
