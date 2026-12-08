@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getJson, postJson } from '../lib/api'
 
@@ -432,6 +433,7 @@ export default function ChatbotWidget() {
                         <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
                         {t('chatbot.consent')}
                       </label>
+                      <p className="privacy-form-link">{t('privacy.readPolicy')} <Link to="/privacy-policy">{t('privacy.link')}</Link></p>
                       <button className="button" type="submit" disabled={status.loading}>
                         {status.loading
                           ? t('chatbot.submitting')

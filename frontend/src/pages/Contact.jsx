@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { postJson } from '../lib/api'
 import SectionHeading from '../components/SectionHeading'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +22,7 @@ export default function Contact() {
       <div className="form-grid"><Field label={t('contact.nameField')} name="name" value={form.name} onChange={update} required/><Field label={t('contact.emailField')} name="email" type="email" value={form.email} onChange={update} required/><Field label={t('contact.phoneField')} name="phone" type="tel" value={form.phone} onChange={update}/><Field label={t('contact.subjectField')} name="subject" value={form.subject} onChange={update} required/></div>
       <label className="field"><span>{t('contact.messageField')}</span><textarea name="message" rows="5" value={form.message} onChange={update} required maxLength="5000"/></label>
       <label className="check-option consent"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required/>{t('contact.consent')}</label>
+      <p className="form-note">{t('privacy.readPolicy')} <Link to="/privacy-policy">{t('privacy.link')}</Link></p>
       <button className="button" disabled={status.loading}>{status.loading ? t('contact.sending') : t('contact.submit')}</button>
       <p className="form-note">{t('contact.formNote')}</p>
     </form></div>

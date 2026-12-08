@@ -3,6 +3,7 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Services from './pages/Services'
 import Contact from './pages/Contact'
+import PrivacyPolicy from './pages/PrivacyPolicy'
 import ClinicRegistrationWizard from './pages/ClinicRegistrationWizard'
 import NotFound from './pages/NotFound'
 import ChatbotWidget from './components/ChatbotWidget'
@@ -121,6 +122,7 @@ function Layout() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/register-clinic-wizzard" element={<ClinicRegistrationWizard />} />
           <Route path="/register-clinic" element={<Navigate to="/register-clinic-wizzard" replace />} />
           <Route path="/register-clinic-wizard" element={<Navigate to="/register-clinic-wizzard" replace />} />
@@ -130,7 +132,7 @@ function Layout() {
       <footer className="footer">
         <div className="container footer-inner">
           <div><Link className="brand brand-light" to="/">CarePoint<span>+</span></Link><p>{t('home.footerTagline')}</p></div>
-          <div className="footer-links"><Link to="/about">{t('nav.about')}</Link><Link to="/services">{t('nav.services')}</Link><Link to="/contact">{t('nav.contact')}</Link></div>
+          <div className="footer-links"><Link to="/about">{t('nav.about')}</Link><Link to="/services">{t('nav.services')}</Link><Link to="/contact">{t('nav.contact')}</Link><Link to="/privacy-policy">{t('footer.privacyPolicy')}</Link></div>
           <small>© {new Date().getFullYear()} CarePoint. {t('home.demoFooter')}</small>
         </div>
       </footer>

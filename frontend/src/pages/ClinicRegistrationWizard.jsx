@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { postJson } from '../lib/api'
 import LocationFields from '../components/LocationFields'
@@ -189,7 +189,10 @@ export default function ClinicRegistrationWizard() {
       </fieldset>
     )
     if (name === 'consent') return (
-      <label className="check-option consent wizard-consent"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required />{t('form.consent')}</label>
+      <>
+        <label className="check-option consent wizard-consent"><input type="checkbox" name="consent" checked={form.consent} onChange={update} required />{t('form.consent')}</label>
+        <p className="form-note">{t('privacy.readPolicy')} <Link to="/privacy-policy">{t('privacy.link')}</Link></p>
+      </>
     )
     if (name === 'review_clinic') return (
       <div className="wizard-review">

@@ -107,6 +107,85 @@ const resources = {
         moreInfo: "Want to automate a clinic workflow?",
         talk: "Plan an automation consultation",
       },
+      privacy: {
+        eyebrow: "PRIVACY",
+        title: "Privacy policy",
+        intro:
+          "This policy explains what information CarePoint receives through this website, how it is used, and how to ask questions or request deletion.",
+        controllerNotice:
+          "CarePoint is the name shown on this website. The operator's full legal name and registered address have not been provided for this policy. Please use the contact form for privacy requests; the operator should publish its verified legal identity and contact details here.",
+        link: "privacy policy",
+        readPolicy: "Read our",
+        sections: [
+          {
+            title: "Who is responsible",
+            paragraphs: [
+              "The organization operating the CarePoint website is responsible for handling information submitted through it. Its legal identity and registered address must be confirmed by the operator before publication. Contact details for privacy questions are provided below.",
+            ],
+          },
+          {
+            title: "Information we collect",
+            paragraphs: [
+              "We collect information you choose to provide when you contact us, use the website chat, request an appointment, or submit a clinic registration. Depending on the form, this can include:",
+            ],
+            bullets: [
+              "Your name and business contact details, such as email address and phone number.",
+              "Your clinic's name, website, type, location and address, specialties, services, size, year established, description and automation goals.",
+              "The subject and content of your message, the type of assistance requested, preferred contact method or time, and any optional general visit reason.",
+              "For an appointment: meeting format, requested location, appointment date and time, and the email address used for a calendar invitation.",
+              "Your consent and language preference. The website also saves your selected display language in your browser's local storage.",
+            ],
+          },
+          {
+            title: "How we use the information",
+            paragraphs: [
+              "We use submitted information to respond to questions, discuss clinic automation services, review clinic registrations, arrange and manage requested appointments, and send relevant service communications. Authorized team members may review it to manage these requests and operate the service.",
+              "Contact and clinic request details may also be sent to the operator's configured notification email address so the team can follow up. The form's consent checkbox records your agreement to be contacted about that request.",
+            ],
+          },
+          {
+            title: "Patient and health information",
+            paragraphs: [
+              "The forms and chat are for business inquiries and appointment coordination with CarePoint; they are not patient registration, medical records, or a clinical service. We do not ask for patient records, diagnoses, symptoms, medications, or treatment information. Please do not submit this information. A broad, optional visit reason entered in the chat is stored with the inquiry, but is not included in the notification email or Google Calendar event.",
+            ],
+          },
+          {
+            title: "Why we use Google Calendar",
+            paragraphs: [
+              "If you choose to book an appointment, the server checks Google Calendar busy periods to show available times, verifies the selected time, and creates the appointment event. For Google Meet bookings it also requests a meeting link. We do not use this feature to browse unrelated calendar events.",
+            ],
+            bullets: [
+              "The event can contain your name, request type, appointment time, optional phone number, and the in-person location or Google Meet details.",
+              "If you provide an email address, it is added as an attendee so Google Calendar can send an invitation and updates.",
+              "Google processes this information under its own privacy terms. You can avoid Google Calendar processing by sending a request without booking.",
+            ],
+          },
+          {
+            title: "Storage, service providers and security",
+            paragraphs: [
+              "Form submissions are sent to the CarePoint API hosted by Render and stored in the application's TiDB Cloud database. Vercel serves the website. Resend may be used to deliver internal email notifications, and Google Calendar handles appointment availability and events. Clinic location options are requested from CountriesNow, and web fonts are loaded from Google Fonts; those providers may receive normal technical request data such as your IP address.",
+              "We use HTTPS for data in transit, keep service credentials on the server rather than in the public website, and restrict administrative access to authorized users. No internet service can guarantee absolute security, and each provider processes data under its own terms and safeguards.",
+            ],
+          },
+          {
+            title: "Retention and deletion requests",
+            paragraphs: [
+              "The application currently has no automatic expiry schedule or self-service deletion control for inquiries and clinic registrations. Records remain in the application until the operator manually deletes them, subject to any applicable legal obligations.",
+              "To request deletion, contact us using the form below and identify the email address or phone number used for your request, along with enough information to help us find the record. We may ask you to verify your identity. Deleting an application record does not automatically remove separate copies already sent by email or stored in Google Calendar; those copies may need to be handled with the relevant provider.",
+            ],
+          },
+          {
+            title: "Your privacy choices and rights",
+            paragraphs: [
+              "Depending on the law that applies to you, you may ask to access or correct your personal information, request deletion or restriction, object to certain processing, request a portable copy, or withdraw consent where processing is based on consent. You may also complain to your local data protection authority. We may need to verify your identity before acting on a request.",
+            ],
+          },
+        ],
+        contactTitle: "Questions or data requests",
+        contactText:
+          "Use the contact form and put “Privacy request” in the subject. You can ask a question, request access or correction, or request deletion. Please do not include patient health information.",
+        contactButton: "Contact us",
+      },
       contact: {
         title: "Contact our clinic automation team",
         description: "Tell us how AI automation could help your clinic.",
@@ -343,6 +422,7 @@ const resources = {
       },
       footer: {
         rights: "All rights reserved.",
+        privacyPolicy: "Privacy policy",
       },
       language: {
         english: "English",
@@ -456,6 +536,85 @@ const resources = {
         chronicText: "Revisamos los procesos automatizados y los ajustamos a medida que cambian las necesidades de tu clínica.",
         moreInfo: "¿Quieres automatizar un proceso de tu clínica?",
         talk: "Planifica una consulta de automatización",
+      },
+      privacy: {
+        eyebrow: "PRIVACIDAD",
+        title: "Política de privacidad",
+        intro:
+          "Esta política explica qué información recibe CarePoint a través de este sitio web, cómo se utiliza y cómo puedes hacer preguntas o solicitar su eliminación.",
+        controllerNotice:
+          "CarePoint es el nombre que aparece en este sitio web. No se han facilitado para esta política el nombre legal completo ni la dirección registrada de la entidad responsable. Utiliza el formulario de contacto para solicitudes de privacidad; antes de publicar, la entidad debe añadir aquí sus datos legales y de contacto verificados.",
+        link: "política de privacidad",
+        readPolicy: "Lee nuestra",
+        sections: [
+          {
+            title: "Quién es responsable",
+            paragraphs: [
+              "La organización que gestiona el sitio web de CarePoint es responsable del tratamiento de la información que se envía a través de él. La entidad debe confirmar su identidad legal y dirección registrada antes de publicar esta política. A continuación se indican los datos de contacto para consultas sobre privacidad.",
+            ],
+          },
+          {
+            title: "Información que recopilamos",
+            paragraphs: [
+              "Recopilamos la información que decides proporcionar al contactar con nosotros, utilizar el chat, solicitar una cita o enviar el formulario de registro de una clínica. Según el formulario, puede incluir:",
+            ],
+            bullets: [
+              "Tu nombre y datos de contacto profesionales, como correo electrónico y teléfono.",
+              "Nombre, sitio web, tipo, ubicación y dirección de la clínica; especialidades, servicios, tamaño, año de apertura, descripción y objetivos de automatización.",
+              "El asunto y contenido de tu mensaje, el tipo de ayuda solicitada, el método u horario de contacto preferido y cualquier motivo general de visita que proporciones de forma opcional.",
+              "Para una cita: modalidad, ubicación solicitada, fecha y hora, y el correo electrónico utilizado para la invitación del calendario.",
+              "Tu consentimiento y preferencia de idioma. El sitio también guarda el idioma seleccionado en el almacenamiento local de tu navegador.",
+            ],
+          },
+          {
+            title: "Cómo utilizamos la información",
+            paragraphs: [
+              "Utilizamos la información enviada para responder consultas, hablar sobre servicios de automatización clínica, revisar registros de clínicas, organizar y gestionar las citas solicitadas y enviar comunicaciones relacionadas con el servicio. El personal autorizado puede revisarla para gestionar estas solicitudes y operar el servicio.",
+              "Los datos de contacto y las solicitudes de clínicas también pueden enviarse a la dirección de notificación configurada por la entidad responsable para que el equipo pueda responder. La casilla de consentimiento registra tu autorización para que te contacten sobre esa solicitud.",
+            ],
+          },
+          {
+            title: "Datos de pacientes e información de salud",
+            paragraphs: [
+              "Los formularios y el chat sirven para consultas comerciales y para coordinar citas con CarePoint; no son un registro de pacientes, una historia clínica ni un servicio asistencial. No solicitamos historias clínicas, diagnósticos, síntomas, medicamentos ni información sobre tratamientos. No envíes estos datos. Si escribes un motivo general de visita opcional en el chat, se guarda con la consulta, pero no se incluye en el correo de notificación ni en el evento de Google Calendar.",
+            ],
+          },
+          {
+            title: "Por qué utilizamos Google Calendar",
+            paragraphs: [
+              "Si decides reservar una cita, el servidor consulta los periodos ocupados de Google Calendar para mostrar horarios disponibles, verifica el horario elegido y crea el evento. Para las citas por Google Meet también solicita un enlace de reunión. Esta función no se utiliza para consultar otros eventos del calendario.",
+            ],
+            bullets: [
+              "El evento puede incluir tu nombre, tipo de solicitud, hora de la cita, teléfono opcional y la ubicación presencial o los datos de Google Meet.",
+              "Si proporcionas un correo electrónico, se añade como asistente para que Google Calendar pueda enviar la invitación y sus actualizaciones.",
+              "Google trata esta información conforme a sus propias condiciones de privacidad. Puedes evitar el tratamiento por Google Calendar enviando una solicitud sin reservar.",
+            ],
+          },
+          {
+            title: "Almacenamiento, proveedores y seguridad",
+            paragraphs: [
+              "Los formularios se envían a la API de CarePoint alojada en Render y se guardan en la base de datos TiDB Cloud de la aplicación. Vercel sirve el sitio web. Resend puede enviar notificaciones internas por correo y Google Calendar gestiona la disponibilidad y los eventos de las citas. Las opciones de ubicación de las clínicas se solicitan a CountriesNow y las fuentes web se cargan desde Google Fonts; estos proveedores pueden recibir datos técnicos habituales, como tu dirección IP.",
+              "Utilizamos HTTPS para transmitir los datos, mantenemos las credenciales de los servicios en el servidor y no en el sitio web público, y limitamos el acceso administrativo a usuarios autorizados. Ningún servicio de internet puede garantizar una seguridad absoluta, y cada proveedor trata los datos conforme a sus propias condiciones y medidas de protección.",
+            ],
+          },
+          {
+            title: "Conservación y solicitudes de eliminación",
+            paragraphs: [
+              "La aplicación actualmente no cuenta con un plazo automático de caducidad ni con una opción de eliminación autoservicio para las consultas y los registros de clínicas. Los datos permanecen en la aplicación hasta que la entidad responsable los elimina manualmente, sujeto a las obligaciones legales aplicables.",
+              "Para solicitar la eliminación, contacta con nosotros mediante el formulario e indica el correo electrónico o teléfono que utilizaste y suficiente información para localizar el registro. Es posible que te pidamos verificar tu identidad. Eliminar un registro de la aplicación no elimina automáticamente copias enviadas por correo o guardadas en Google Calendar; puede ser necesario gestionar esas copias con el proveedor correspondiente.",
+            ],
+          },
+          {
+            title: "Tus opciones y derechos",
+            paragraphs: [
+              "Según la legislación aplicable, puedes solicitar acceso o rectificación de tus datos personales, pedir su eliminación o limitación, oponerte a ciertos tratamientos, solicitar una copia portable o retirar tu consentimiento cuando el tratamiento se base en él. También puedes presentar una reclamación ante tu autoridad local de protección de datos. Es posible que debamos verificar tu identidad antes de tramitar la solicitud.",
+            ],
+          },
+        ],
+        contactTitle: "Consultas o solicitudes sobre tus datos",
+        contactText:
+          "Utiliza el formulario de contacto e indica «Solicitud de privacidad» en el asunto. Puedes hacer una pregunta o solicitar acceso, rectificación o eliminación. No incluyas información médica de pacientes.",
+        contactButton: "Contactar",
       },
       contact: {
         title: "Contacta con nuestro equipo de automatización clínica",
@@ -693,6 +852,7 @@ const resources = {
       },
       footer: {
         rights: "Todos los derechos reservados.",
+        privacyPolicy: "Política de privacidad",
       },
       language: {
         english: "Inglés",
